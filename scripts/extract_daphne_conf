@@ -1,0 +1,18 @@
+#!/bin/env python3
+
+import click
+from pathlib import Path
+import daphnemodules.extract_daphne_conf as daphne
+
+@click.command()
+@click.option('--name', '-n', type=str, default=[], multiple=True,
+              help='Name assigned to the object. If empty its name is derived from the json file name')
+@click.argument('oksfile')
+def cli(oksfile, name):
+  """Script to export the Daphne configuration from the database into a json file"""
+
+     
+  daphne.extract_all_daphne_conf(oksfile, name)
+
+if __name__ == '__main__':
+  cli()
