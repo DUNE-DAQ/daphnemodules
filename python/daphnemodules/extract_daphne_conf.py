@@ -1,27 +1,24 @@
 #!/usr/bin/env python3
 
 import conffwk
-import os
 import json
-import sys
 
 import re
 
 def extract_all_daphne_conf(oksfile:str, objects : list[str]|None ) -> None:
 
+    db = conffwk.Configuration("oksconflibs:" + oksfile)
+
     if not objects:
-        db = conffwk.Configuration("oksconflibs:" + oksfile)
         objects = [conf.id for conf in db.get_dals("DaphneConf")]
         print("Extracting all objects:", objects)
     
     for object_name in objects:
         json_file = f"{object_name}.json"
-        extract_daphne_conf(oksfile, object_name, json_file)
+        extract_daphne_conf(db, object_name, json_file)
 
-    
-def extract_daphne_conf(oksfile:str, object_name:str, json_file:str):
 
-    db = conffwk.Configuration("oksconflibs:" + oksfile)
+def extract_daphne_conf(db: conffwk.Configuration, object_name:str, json_file:str):
 
     conf = db.get_dal("DaphneConf", object_name)
     boards = conf.boards
@@ -31,7 +28,12 @@ def extract_daphne_conf(oksfile:str, object_name:str, json_file:str):
     result = {}
     for entry in boards:
         board = entry.conf
-        key = key_regex.match(board.id).group(1)
+
+        match = key_regex.match(board.id)
+        if not match:
+            raise ValueError(f"Board wkth id {board.id} does not match expected pattern")
+
+        key = match.group(1)
 
         # get the channels
         channels = board.active_channels
